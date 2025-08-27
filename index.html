@@ -11,6 +11,7 @@
 </head>
 <body>
     <div class="dots-background"></div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">☀️</button>
     
     <!-- Hero Section -->
     <section class="hero">
@@ -168,5 +169,123 @@
             </div>
         </div>
     </section>
+    <script>
+        (function() {
+            const STORAGE_KEY = 'preferred-theme';
+            const body = document.body;
+            const toggleBtn = document.getElementById('themeToggle');
+
+            function applyTheme(theme) {
+                if (theme === 'dark') {
+                    body.classList.add('dark');
+                    toggleBtn.textContent = '🌙';
+                    toggleBtn.setAttribute('aria-label', 'Switch to light mode');
+                    toggleBtn.title = 'Switch to light mode';
+                } else {
+                    body.classList.remove('dark');
+                    toggleBtn.textContent = '☀️';
+                    toggleBtn.setAttribute('aria-label', 'Switch to dark mode');
+                    toggleBtn.title = 'Switch to dark mode';
+                }
+            }
+
+            function getStoredTheme() {
+                try {
+                    return localStorage.getItem(STORAGE_KEY) || 'light';
+                } catch (_) {
+                    return 'light';
+                }
+            }
+
+            function storeTheme(theme) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, theme);
+                } catch (_) {}
+            }
+
+            const initial = getStoredTheme();
+            applyTheme(initial);
+
+            toggleBtn.addEventListener('click', function() {
+                const next = body.classList.contains('dark') ? 'light' : 'dark';
+                applyTheme(next);
+                storeTheme(next);
+            });
+        })();
+
+        (function() {
+            const SELECTORS = [
+                'input[type="search"]',
+                '#search',
+                '.search-input'
+            ];
+
+            const TARGETS = [
+                'h1','h2','h3','h4','h5','h6',
+                'p','li','.timeline li','.feature-list li','.services li',
+                '.price','.box','.button'
+            ];
+
+            const observer = new MutationObserver(buildIndex);
+            let nodes = [];
+
+            function unique(arr) {
+                return Array.from(new Set(arr));
+            }
+
+            function queryAll(selectorList) {
+                return unique(selectorList.flatMap(function(sel){ return Array.from(document.querySelectorAll(sel)); }));
+            }
+
+            function normalize(text) {
+                return (text || '').toLowerCase();
+            }
+
+            function buildIndex() {
+                nodes = queryAll(TARGETS);
+            }
+
+            function clearHighlights() {
+                document.querySelectorAll('.highlight-match').forEach(function(el){
+                    el.classList.remove('highlight-match');
+                });
+            }
+
+            function highlight(query) {
+                clearHighlights();
+                if (!query) return;
+                const q = normalize(query);
+                const terms = q.split(/\s+/).filter(Boolean);
+                if (terms.length === 0) return;
+                const matches = [];
+                for (var i = 0; i < nodes.length; i++) {
+                    var el = nodes[i];
+                    var text = normalize(el.textContent);
+                    var ok = terms.every(function(term){ return text.indexOf(term) !== -1; });
+                    if (ok) {
+                        el.classList.add('highlight-match');
+                        matches.push(el);
+                    }
+                }
+                if (matches.length > 0) {
+                    matches[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+
+            function bindSearch() {
+                const input = SELECTORS.map(function(s){ return document.querySelector(s); }).find(Boolean);
+                if (!input) return;
+                buildIndex();
+                input.setAttribute('autocomplete', 'off');
+                input.addEventListener('input', function(e) {
+                    highlight(e.target.value);
+                });
+            }
+
+            buildIndex();
+            bindSearch();
+            observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+        })();
+    </script>
 </body>
 </html>
