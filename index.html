@@ -12,6 +12,17 @@
 <body>
     <div class="dots-background"></div>
     
+    <!-- Theme Switcher -->
+    <div class="theme-switcher" id="themeSwitcher">
+        <span class="theme-icon" id="themeIcon">☀️</span>
+    </div>
+    
+    <!-- Search Bar -->
+    <div class="search-container">
+        <input type="text" class="search-bar" id="searchBar" placeholder="Search for content, headings, skills...">
+        <div class="search-results" id="searchResults"></div>
+    </div>
+    
     <!-- Hero Section -->
     <section class="hero">
         <h1>Hello, I am Haris Habib</h1>
@@ -168,5 +179,262 @@
             </div>
         </div>
     </section>
+
+    <script>
+        // Theme Switcher Functionality
+        const themeSwitcher = document.getElementById('themeSwitcher');
+        const themeIcon = document.getElementById('themeIcon');
+        const body = document.body;
+
+        // Check for saved theme preference or default to light mode
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        body.setAttribute('data-theme', currentTheme);
+        updateThemeIcon(currentTheme);
+
+        themeSwitcher.addEventListener('click', () => {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+
+        function updateThemeIcon(theme) {
+            themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        // Search Functionality
+        const searchBar = document.getElementById('searchBar');
+        const searchResults = document.getElementById('searchResults');
+
+        // Create searchable content index
+        const searchableContent = [];
+
+        function indexContent() {
+            // Get all text content from the page
+            const textElements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li');
+            
+            textElements.forEach((element, index) => {
+                const text = element.textContent.trim();
+                if (text && text.length > 2) {
+                    const elementTag = element.tagName.toLowerCase();
+                    let type = 'content';
+                    
+                    if (elementTag.startsWith('h')) {
+                        type = 'heading';
+                    } else if (element.parentElement && element.parentElement.classList.contains('feature-list')) {
+                        type = 'skill';
+                    } else if (element.parentElement && element.parentElement.classList.contains('timeline')) {
+                        type = 'education';
+                    }
+                    
+                    searchableContent.push({
+                        id: index,
+                        text: text,
+                        element: element,
+                        type: type,
+                        keywords: text.toLowerCase().split(/\s+/)
+                    });
+                }
+            });
+
+            // Add specific keywords and terms
+            const specialTerms = [
+                {text: 'Insights', type: 'concept', keywords: ['insights', 'analysis', 'understanding']},
+                {text: 'Details', type: 'concept', keywords: ['details', 'information', 'specifics']},
+                {text: 'Tuition Fee', type: 'concept', keywords: ['tuition', 'fee', 'cost', 'payment']},
+                {text: 'Stipend', type: 'concept', keywords: ['stipend', 'allowance', 'payment']},
+                {text: 'Amount', type: 'concept', keywords: ['amount', 'sum', 'total', 'money']},
+                {text: 'Accommodation', type: 'concept', keywords: ['accommodation', 'housing', 'residence']},
+                {text: 'Medical Insurance', type: 'concept', keywords: ['medical', 'insurance', 'health', 'coverage']},
+                {text: 'Ticket', type: 'concept', keywords: ['ticket', 'travel', 'flight']},
+                {text: 'Timeline', type: 'concept', keywords: ['timeline', 'schedule', 'dates']},
+                {text: 'ETC', type: 'concept', keywords: ['etc', 'etcetera', 'others']},
+                {text: 'Tempus', type: 'concept', keywords: ['tempus', 'time']},
+                {text: 'HEC Portal', type: 'concept', keywords: ['hec', 'portal', 'higher', 'education']},
+                {text: 'Visa', type: 'concept', keywords: ['visa', 'permit', 'documentation']},
+                {text: 'USAT Schedule', type: 'concept', keywords: ['usat', 'schedule', 'test', 'exam']},
+                {text: 'Preparation Tips', type: 'concept', keywords: ['preparation', 'tips', 'advice', 'guidance']},
+                {text: 'University Finder', type: 'concept', keywords: ['university', 'finder', 'search', 'institution']},
+                {text: 'Documents', type: 'concept', keywords: ['documents', 'papers', 'files']},
+                {text: 'Cities', type: 'concept', keywords: ['cities', 'locations', 'places']},
+                {text: 'Jobs', type: 'concept', keywords: ['jobs', 'employment', 'career', 'work']},
+                {text: 'Graphic Design', type: 'skill', keywords: ['graphic', 'design', 'visual', 'creative']},
+                {text: 'Web Development', type: 'skill', keywords: ['web', 'development', 'programming', 'coding']},
+                {text: 'Machine Learning', type: 'skill', keywords: ['machine', 'learning', 'ai', 'artificial', 'intelligence']},
+                {text: 'WordPress', type: 'skill', keywords: ['wordpress', 'cms', 'website']},
+                {text: 'HTML', type: 'skill', keywords: ['html', 'markup', 'web']},
+                {text: 'CSS', type: 'skill', keywords: ['css', 'styling', 'design']},
+                {text: 'JavaScript', type: 'skill', keywords: ['javascript', 'js', 'programming']},
+                {text: 'Python', type: 'skill', keywords: ['python', 'programming', 'language']},
+                {text: 'C++', type: 'skill', keywords: ['c++', 'cpp', 'programming']},
+                {text: 'DSA', type: 'skill', keywords: ['dsa', 'data', 'structures', 'algorithms']},
+                {text: 'HackerRank', type: 'platform', keywords: ['hackerrank', 'coding', 'practice']},
+                {text: 'Coursera', type: 'platform', keywords: ['coursera', 'learning', 'course']},
+                {text: 'YouTube', type: 'platform', keywords: ['youtube', 'video', 'learning']},
+                {text: 'Duolingo', type: 'platform', keywords: ['duolingo', 'language', 'learning']}
+            ];
+
+            searchableContent.push(...specialTerms);
+        }
+
+        function searchContent(query) {
+            if (!query || query.length < 2) {
+                return [];
+            }
+
+            const queryLower = query.toLowerCase();
+            const queryWords = queryLower.split(/\s+/);
+            const results = [];
+
+            searchableContent.forEach(item => {
+                let score = 0;
+                let matches = [];
+
+                // Exact text match (highest priority)
+                if (item.text.toLowerCase().includes(queryLower)) {
+                    score += 100;
+                    matches.push('exact');
+                }
+
+                // Keyword matches
+                queryWords.forEach(word => {
+                    if (word.length > 1) {
+                        item.keywords.forEach(keyword => {
+                            if (keyword.includes(word) || word.includes(keyword)) {
+                                score += keyword === word ? 20 : 10;
+                                matches.push(word);
+                            }
+                        });
+                    }
+                });
+
+                // Partial matches
+                if (item.text.toLowerCase().includes(queryLower.substring(0, Math.min(queryLower.length, 5)))) {
+                    score += 5;
+                }
+
+                if (score > 0) {
+                    results.push({
+                        ...item,
+                        score: score,
+                        matches: [...new Set(matches)]
+                    });
+                }
+            });
+
+            // Sort by score and return top 10
+            return results.sort((a, b) => b.score - a.score).slice(0, 10);
+        }
+
+        function highlightText(text, query) {
+            const queryLower = query.toLowerCase();
+            const regex = new RegExp(`(${queryLower})`, 'gi');
+            return text.replace(regex, '<span class="search-highlight">$1</span>');
+        }
+
+        function displayResults(results, query) {
+            if (results.length === 0) {
+                searchResults.innerHTML = '<div class="search-result-item">No results found</div>';
+                searchResults.style.display = 'block';
+                return;
+            }
+
+            const resultsHTML = results.map(result => {
+                const highlightedText = highlightText(result.text, query);
+                const typeLabel = result.type.charAt(0).toUpperCase() + result.type.slice(1);
+                return `
+                    <div class="search-result-item" data-element-id="${result.id}">
+                        <strong>${typeLabel}:</strong> ${highlightedText}
+                    </div>
+                `;
+            }).join('');
+
+            searchResults.innerHTML = resultsHTML;
+            searchResults.style.display = 'block';
+
+            // Add click handlers to scroll to elements
+            searchResults.querySelectorAll('.search-result-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const elementId = item.getAttribute('data-element-id');
+                    const targetResult = results.find(r => r.id == elementId);
+                    
+                    if (targetResult && targetResult.element) {
+                        targetResult.element.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'center'
+                        });
+                        
+                        // Highlight the target element temporarily
+                        targetResult.element.style.backgroundColor = 'var(--primary-color)';
+                        targetResult.element.style.color = 'white';
+                        targetResult.element.style.padding = '10px';
+                        targetResult.element.style.borderRadius = '5px';
+                        targetResult.element.style.transition = 'all 0.3s ease';
+                        
+                        setTimeout(() => {
+                            targetResult.element.style.backgroundColor = '';
+                            targetResult.element.style.color = '';
+                            targetResult.element.style.padding = '';
+                            targetResult.element.style.borderRadius = '';
+                        }, 2000);
+                    }
+                    
+                    searchResults.style.display = 'none';
+                    searchBar.value = '';
+                });
+            });
+        }
+
+        // Search event listeners
+        searchBar.addEventListener('input', (e) => {
+            const query = e.target.value.trim();
+            if (query.length === 0) {
+                searchResults.style.display = 'none';
+                return;
+            }
+
+            const results = searchContent(query);
+            displayResults(results, query);
+        });
+
+        searchBar.addEventListener('blur', () => {
+            // Delay hiding results to allow for click events
+            setTimeout(() => {
+                searchResults.style.display = 'none';
+            }, 200);
+        });
+
+        searchBar.addEventListener('focus', () => {
+            if (searchBar.value.trim().length > 0) {
+                const results = searchContent(searchBar.value.trim());
+                displayResults(results, searchBar.value.trim());
+            }
+        });
+
+        // Hide results when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-container')) {
+                searchResults.style.display = 'none';
+            }
+        });
+
+        // Initialize content indexing when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            indexContent();
+        });
+
+        // Re-index content if it changes (for dynamic updates)
+        const observer = new MutationObserver(() => {
+            indexContent();
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            characterData: true
+        });
+    </script>
 </body>
 </html>
